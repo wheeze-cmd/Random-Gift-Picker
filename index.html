@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gift Randomizer</title>
+<meta name="claude:search" content="Gift Randomizer is a playful gift idea picker. Choose one of five categories, reveal a random suggestion with a reason and an estimated ₱100–₱150 price, save favorites and see recent picks. Cream, green and red holiday look with confetti and dark mode.">
+<style>
+:root{--bg:#f6eee6;--card:#fffaf5;--ink:#2f3d36;--head:#2f463a;--red:#9e2a2b;--sage:#e2e7da;--rose:#f1dcd6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#17211d;--card:#22302a;--ink:#f3ece2;--head:#e4efe7;--red:#e0777a;--sage:#2b4036;--rose:#46302f;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#17211d;--card:#22302a;--ink:#f3ece2;--head:#e4efe7;--red:#e0777a;--sage:#2b4036;--rose:#46302f;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;overflow-x:hidden}
+main{max-width:1000px;margin:auto;padding:16px 16px 20px;position:relative;z-index:1}
+nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;border-bottom:1px solid #8886;padding:6px 0 14px 40px}
+nav b{font-size:1.3rem;color:var(--head)}
+nav a{color:inherit;text-decoration:none;margin-right:12px}
+h1{font-size:clamp(2rem,6vw,3.4rem);text-align:center;line-height:1.15;color:var(--head);margin:34px 0 10px}
+h1 span{color:var(--red)}
+h2{font-size:1.15rem;margin:26px 0 10px;color:var(--head)}
+.c{text-align:center}
+.sub{max-width:34em;margin:auto;font-size:1.15rem}
+button{font:600 1rem system-ui,sans-serif;border:2px solid transparent;border-radius:99px;padding:9px 18px;background:var(--card);color:var(--ink);cursor:pointer;transition:transform .15s}
+button:hover:not(:disabled){transform:translateY(-3px)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible{outline:3px solid #c8902d;outline-offset:3px}
+#cats{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin:26px 0}
+.cat{border-radius:18px;padding:22px 8px;background:var(--sage)}
+.cat:nth-child(even){background:var(--rose)}
+.cat svg{display:block;width:58px;height:58px;margin:0 auto 10px;fill:none;stroke:var(--head);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.cat[aria-pressed=true]{border-color:var(--red);box-shadow:0 8px 20px #9e2a2b33}
+#go{display:block;margin:0 auto 22px;background:#9e2a2b;color:#fff;font-size:1.2rem;padding:18px 54px;box-shadow:0 10px 24px #9e2a2b44}
+#stage{background:var(--card);border-top:8px solid var(--red);border-radius:24px;text-align:center;padding:24px 18px;max-width:540px;margin:0 auto 22px}
+#icon{font-size:64px}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.row button{border-color:var(--red)}
+.panel{background:var(--card);border-radius:20px;padding:2px 18px 18px;margin-top:18px}
+.head{display:flex;justify-content:space-between;align-items:center}
+ul{list-style:none;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+li{border:1px solid #8883;border-radius:14px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+li button{padding:4px 10px;border-color:#8885}
+.deco{position:absolute;pointer-events:none}
+.wave{display:block;width:100%;height:90px;fill:#2f463a}
+.bit{position:fixed;top:-12px;width:7px;height:11px;border-radius:2px;pointer-events:none;z-index:9;animation:fall 1.8s ease-in forwards}
+.busy #icon{animation:shake .2s infinite}
+.pop{animation:pop .45s}
+@keyframes fall{to{transform:translate(var(--x),75vh) rotate(540deg);opacity:0}}
+@keyframes shake{50%{transform:rotate(14deg)}}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+@media(max-width:700px){#cats{grid-template-columns:repeat(2,1fr);gap:10px}.cat:last-child{grid-column:1/-1}.deco{opacity:.35}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.bit{display:none}}
+</style>
+</head>
+<body>
+<svg class="deco" style="left:0;top:0" width="130" height="190" viewBox="0 0 130 190" aria-hidden="true"><g fill="#a62f32"><path d="M95 0h35L0 130V95z"/><path d="M40 60C0 10-15 70 40 70zM40 60C80 5 105 65 45 70zM38 66L5 150l22-8 9 20 14-92zM46 66l70 22-20 7 8 17-62-36z"/></g><circle cx="42" cy="66" r="11" fill="#84201f"/></svg>
+<main>
+<nav><b>🎁 Gift Randomizer</b><span><a href="#favPanel">♡ My Favorites</a><button id="theme" aria-label="Toggle dark mode">🌙</button></span></nav>
+<h1>Struggling to think of a <span>wish?</span></h1>
+<p class="c sub">Check out this random gift generator and discover something you’d love to receive! ✨</p>
+<div id="cats"></div>
+<button id="go">🎲 Randomize a Gift!</button>
+<div id="stage" hidden>
+<div id="icon">🎁</div>
+<div aria-live="polite">
+<h3 id="name">Choose a category to start</h3>
+<p id="meta"></p><p id="price"></p><p id="why"></p>
+<p id="left"></p>
+</div>
+<div class="row">
+<button id="fav" disabled>♡ Save favorite</button>
+<button id="reset">Reset</button>
+</div>
+</div>
+<section class="panel"><div class="head"><h2>🕘 Recently generated</h2><button id="all" hidden>View all</button></div><ul id="recent"></ul></section>
+<section class="panel" id="favPanel"><h2>♡ My Favorites</h2><ul id="favs"></ul></section>
+<p class="c"><small>Prices are estimates, not live listings. Check the price before buying.</small></p>
+</main>
+<svg class="wave" viewBox="0 0 1000 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20C200 0 330 80 560 55S850 0 1000 30V90H0z"/></svg>
+<script>
+/* Data: name~price~why */
+const CATS=[
+["Electronics and gadgets","📱","#2563eb",`Mini Bluetooth speaker~150~Brings music to small hangouts
+Wired earphones~129~Useful backup with no charging
+USB flash drive 16GB~149~Keeps school files handy
+Phone stand~109~Frees hands for calls and videos
+LED desk light~149~Helps with late-night reading
+Braided charging cable~119~An everyday spare that lasts
+Mini desk fan~149~Relief on hot days
+Car phone holder~139~Keeps maps in view
+USB hub~149~Adds ports to a laptop
+Cable organizer box~139~Tames a messy desk
+Basic wired mouse~129~Easier than a trackpad
+Clip-on phone light~119~Brightens selfies and calls
+Mini phone tripod~139~Steadies photos and videos
+USB LED lamp~100~Lights a keyboard anywhere
+Earphone hard case~100~Stops tangles and damage
+Screen cleaning kit~109~Keeps screens clear
+OTG adapter~100~Connects drives to a phone
+Selfie stick~139~Fits everyone in the shot
+Bluetooth shutter remote~105~Makes group photos easy
+Waterproof phone pouch~100~Protects phones in rain
+Laptop stand, foldable~149~Raises the screen comfortably
+LED strip light~139~Adds mood to a room
+Digital alarm clock~149~Helps with early starts
+Stylus pen~119~Handy for notes and sketches
+Phone cooling fan~149~Useful for long gaming sessions
+Headphone hanger~109~Saves desk space
+Keyboard cleaning kit~119~Clears dust and crumbs
+Memory card reader~100~Moves photos quickly
+Cable protector set~100~Extends charger life
+Extension cord, short~150~Adds outlets where needed`],
+["Personal care tools and grooming","🪮","#db2777",`Hair styling comb set~109~Covers everyday styles
+Detangling hair brush~129~Gentle on knots
+Manual hair trimmer~149~Quick touch-ups without power
+Nail clipper set~109~A practical daily basic
+Nail grooming kit~149~Several tools in one case
+Stainless steel tweezers set~100~Precise and long-lasting
+Compact mirror~100~Fits any pocket or bag
+Electric toothbrush holder~129~Keeps the sink tidy
+Beard comb with pouch~119~Shapes facial hair neatly
+Beard grooming scissors~129~Makes trimming easier
+Eyebrow grooming kit~119~Neat brows at home
+Facial cleansing brush tool~100~Soft help for face washing
+Silicone scalp massager~100~Relaxing during hair washing
+Travel grooming kit~150~Ready for overnight trips
+Hair sectioning clips~100~Makes styling manageable
+Hair roller set~129~Curls without heat
+Nail file and buffer set~100~Smooths and shines nails
+Cuticle pusher set~105~Helps with home manicures
+Standing grooming mirror~149~Good for a small dresser
+Makeup brush holder~139~Keeps brushes upright
+Makeup sponge holder~100~Lets sponges air-dry
+Hair dryer holder~139~Frees up counter space
+Shower organizer~149~Useful in dorm bathrooms
+Toothbrush travel case~100~Hygienic on the go
+Folding comb with mirror~100~Two tools in one
+Grooming scissors~119~For small, careful trims
+Manicure tool pouch~129~Keeps tools together
+Makeup brush cleaning mat~100~Makes cleanup faster
+Large hair claw clip set~119~Instant easy hairstyles
+Electric nail grooming tool~150~Gentle shaping, if found on sale`],
+["Fashion and accessories","🧢","#ea580c",`Minimalist bracelet~119~Goes with any outfit
+Slim wallet~149~Used every day
+Metal keychain~100~A small, personal touch
+Baseball cap~149~Casual sun cover
+Bucket hat~139~Trendy and practical
+Sock set~119~Always needed
+Card holder~109~Neat for IDs and cards
+Canvas tote bag~139~Carries books and errands
+Sunglasses~149~Finishes a summer look
+Fabric belt~129~Adjustable for most sizes
+ID lanyard~100~Handy for school
+Simple necklace~129~Understated everyday style
+Beanie~129~Cozy in cool places
+Phone strap~100~Helps prevent drops
+Silicone watch strap~119~Refreshes a watch
+Coin purse~100~Keeps change together
+Sling pouch~149~Light bag for essentials
+Scrunchie set~100~Colorful and useful
+Earring set~119~Options for many outfits
+Adjustable ring set~109~No sizing worries
+Bandana~100~Many ways to wear
+Bag charm~105~Makes a bag recognizable
+Drawstring bag~129~Great for gym clothes
+Arm sleeves~100~Sun cover for commutes
+Handkerchief set~129~Practical in the heat
+Necktie~149~Ready for formal events
+Hair headband set~109~Easy outfit accent
+Jewelry travel pouch~129~Protects small pieces
+Brooch pin set~100~Personalizes jackets and bags
+Shoelace set~100~Quick sneaker refresh`],
+["Desk, school and productivity","📓","#0f8a6a",`Hardbound notebook~119~Durable for notes or journaling
+Mechanical pencil set~109~No sharpening needed
+Gel pen set~129~Makes writing pleasant
+Sticky notes bundle~100~Great for reminders
+Desk organizer~149~Gives supplies a home
+Extended mouse pad~149~Roomy and comfortable
+Mini whiteboard~139~Reusable for to-do lists
+Book stand~149~Eases neck strain
+Cable clips set~100~Stops cords slipping
+Pencil case~119~Keeps pens together
+Document organizer~139~Sorts handouts
+Page markers~100~Finds passages fast
+Desk calendar~119~Keeps dates visible
+Highlighter set~129~Helps with reviewing
+Portable clipboard~100~Writing surface anywhere
+Weekly planner~149~Plans the week clearly
+Correction tape set~100~Clean fixes
+Binder notebook~149~Pages can be rearranged
+Index card set~100~Ideal for flashcards
+Mini stapler set~109~Useful for submissions
+Expanding file folder~139~Carries many papers
+Pen holder~109~Declutters a desk
+Brush pen set~149~Fun for headings and lettering
+Washi tape set~100~Decorates notes
+Magnetic bookmarks~100~Stay in place
+Scissors and cutter set~119~Everyday project help
+Long ruler and geometry set~119~Needed for many classes
+Study timer~139~Supports focused sessions
+Memo cube~100~Quick desk notes
+Zip document bag set~109~Protects papers from rain`],
+["Lifestyle, hobbies and entertainment","🎨","#7c3aed",`Playing cards~100~Instant group fun
+Mini puzzle~129~A relaxing break
+Rubik’s-style cube~109~A satisfying challenge
+Sketchbook~129~Space for ideas
+Art marker set~149~Adds color to drawings
+Guitar pick set with case~100~Players always lose picks
+Guitar capo~129~Helps change keys easily
+Mini basketball~150~Active, casual play
+Card game~139~Livens up gatherings
+DIY craft kit~149~A project to finish
+Mini photo frame set~119~Displays favorite memories
+Small collectible figure~150~Cheers up a shelf
+Keychain flashlight~100~Handy in blackouts
+Foldable shopping bag~100~Reusable and pocketable
+Compact umbrella~150~Ready for sudden rain
+Paint-by-number mini kit~139~Easy creative downtime
+Brick building mini set~129~Fun to assemble
+Watercolor set~139~A gentle new hobby
+Origami paper pack~100~Hours of folding
+Jump rope~100~Simple home exercise
+Water bottle~129~Useful everywhere
+Ceramic mug~119~A cozy daily item
+Travel utensil set~119~Handy for packed lunches
+Fairy lights~109~Brightens a room
+Chess set, travel size~149~Strategy on the go
+Bracelet-making kit~139~Make and share designs
+Diamond painting kit~129~Calm, detailed crafting
+Flying disc~109~Outdoor fun with friends
+Yo-yo~100~A skill to practice
+Photo album, small~149~Keeps prints safe`]
+];
+const ICONS=['<path d="M12 12h40v28H12zM5 48h54"/>', '<path d="M10 54l22-22M28 28L46 10l9 9-18 18zM37 19l9 9M45 12l9 9"/>', '<path d="M22 10L6 20l6 12 6-3v25h28V29l6 3 6-12-16-10c-4 8-16 8-20 0z"/>', '<path d="M16 8h34v48H16zM10 18h10M10 32h10M10 46h10M28 20h14M28 30h14"/>', '<path d="M18 18h28c10 0 16 32 8 32l-12-10H22L10 50C2 50 8 18 18 18zM16 29h12M22 23v12M43 26h1M48 33h1"/>'];
+const GIFTS=CATS.flatMap((c,k)=>c[3].split("\n").map((l,i)=>{const[name,price,why]=l.split("~");return{id:k*30+i,k,name,price:+price,why}}));
+
+const $=id=>document.getElementById(id),KEY="gift-randomizer-favorites";
+let cat=null,current=null,seen=new Set(),recent=[],showAll=false,favs=[],busy=false,spin;
+try{favs=(JSON.parse(localStorage.getItem(KEY))||[]).map(i=>GIFTS[i]).filter(Boolean)}catch(e){}
+const unseen=()=>GIFTS.filter(g=>g.k===cat&&!seen.has(g.id));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+function row(g,remove){
+ const li=document.createElement("li"),s=document.createElement("span"),b=document.createElement("button");
+ li.style.setProperty("--t",CATS[g.k][2]);
+ s.textContent=`${CATS[g.k][1]} ${g.name} (about ₱${g.price})`;
+ const saved=favs.includes(g);
+ b.textContent=remove?"Remove":saved?"Saved":"Save";b.disabled=!remove&&saved;
+ b.setAttribute("aria-label",b.textContent+" "+g.name);
+ b.onclick=()=>remove?setFavs(favs.filter(x=>x!==g)):setFavs([...favs,g]);
+ li.append(s,b);return li;
+}
+function list(id,items,remove,empty){
+ $(id).replaceChildren(...items.map(g=>row(g,remove)));
+ if(!items.length)$(id).textContent=empty;
+}
+function render(){
+ [...$("cats").children].forEach((b,i)=>b.setAttribute("aria-pressed",i===cat));
+ const n=cat===null?0:unseen().length,done=cat!==null&&!n&&!busy;
+ $("go").disabled=busy||(cat!==null&&!n);
+ $("stage").hidden=cat===null||(!current&&!busy&&n>0);
+ $("go").textContent=done?"No more new ideas":current?"🎲 Randomize again":"🎲 Randomize a Gift!";
+ $("left").textContent=cat===null?"":done?"You’ve seen all 30 ideas here. Reset to start over, or pick another category.":`${n} new ideas left`;
+ $("fav").disabled=busy||!current||favs.includes(current);
+ $("fav").textContent=current&&favs.includes(current)?"♥ Saved":"♡ Save favorite";
+ list("favs",favs,true,"No favorites yet. Save an idea you like.");
+ $("all").hidden=recent.length<4;$("all").textContent=showAll?"Show less":"View all";
+ list("recent",showAll?recent:recent.slice(0,3),false,"Your latest picks will show here.");
+}
+function setFavs(f){favs=f;try{localStorage.setItem(KEY,JSON.stringify(f.map(g=>g.id)))}catch(e){}render()}
+function show(g,final){
+ $("icon").textContent=CATS[g.k][1];$("name").textContent=g.name;
+ $("meta").textContent=final?CATS[g.k][0]:"Shuffling…";
+ $("price").textContent=final?`Estimated price: ₱${g.price}`:"";$("why").textContent=final?g.why:"";
+}
+function blank(text){current=null;$("name").textContent=text;$("icon").textContent=cat===null?"🎁":CATS[cat][1];["meta","price","why"].forEach(i=>$(i).textContent="")}
+function stop(){clearInterval(spin);busy=false;$("stage").classList.remove("busy")}
+
+CATS.forEach((c,i)=>{
+ const b=document.createElement("button");b.className="cat";b.style.setProperty("--t",c[2]);
+ b.innerHTML=`<svg viewBox="0 0 64 64" aria-hidden="true">${ICONS[i]}</svg>${c[0]}`;
+ b.onclick=()=>{if(cat===i)return;stop();cat=i;$("stage").style.setProperty("--t",c[2]);blank("Ready when you are");render()};
+ $("cats").append(b);
+});
+$("go").onclick=()=>{
+ if(cat===null){cat=Math.floor(Math.random()*5);$("stage").style.setProperty("--t",CATS[cat][2])}
+ const pool=unseen();if(busy||!pool.length)return;
+ const final=pick(pool);let n=0;
+ busy=true;$("stage").classList.remove("pop");$("stage").classList.add("busy");render();
+ spin=setInterval(()=>{
+  if(++n<12)return show(pick(GIFTS.filter(g=>g.k===cat)));
+  stop();current=final;seen.add(final.id);recent=[final,...recent];
+  show(final,true);void $("stage").offsetWidth;$("stage").classList.add("pop");render();confetti();$("stage").scrollIntoView({block:"nearest"});
+ },85);
+};
+$("fav").onclick=()=>current&&!favs.includes(current)&&setFavs([...favs,current]);
+$("reset").onclick=()=>{stop();cat=null;seen.clear();recent=[];showAll=false;$("stage").style.removeProperty("--t");blank("Choose a category to start");render()};
+function confetti(){
+ for(let i=0;i<36;i++){const b=document.createElement("i");b.className="bit";
+  b.style.cssText=`left:${Math.random()*100}%;background:${["#9e2a2b","#2f463a","#d9b66f","#e8a9a0"][i%4]};animation-delay:${Math.random()*.3}s;--x:${Math.random()*120-60}px`;
+  document.body.append(b);setTimeout(()=>b.remove(),2300)}
+}
+const root=document.documentElement;
+try{const t=localStorage.getItem("gift-theme");if(t)root.dataset.theme=t}catch(e){}
+$("theme").onclick=()=>{const dark=root.dataset.theme?root.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;
+ root.dataset.theme=dark?"light":"dark";try{localStorage.setItem("gift-theme",root.dataset.theme)}catch(e){}};
+$("all").onclick=()=>{showAll=!showAll;render()};
+render();
+</script>
+</body>
+</html>
